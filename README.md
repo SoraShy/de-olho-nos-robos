@@ -1,91 +1,157 @@
-# Nome do Jogo
+# De Olho nos Robôs
 
-Projeto final da disciplina de Introdução a Algoritmos/Programação, desenvolvido com Python e Pygame.
+Projeto final da disciplina de Introdução a Algoritmos, desenvolvido com Python e Pygame.
+Tema: **Inteligência Artificial no Cotidiano: Aplicações e Uso Responsável**.
 
-Este repositório é um template para os grupos da disciplina. A proposta é começar com uma base funcional e evoluir o jogo ao longo do semestre.
+## Integrante
 
-## Integrantes do grupo
+- Yan Nicolas Silva Fraga (trabalho individual)
 
-- Nome do integrante 1
-- Nome do integrante 2
-- Nome do integrante 3
-- Nome do integrante 4
+## Descrição do jogo
+
+O jogo se passa em uma central de encomendas vista de cima. Quatro robôs com IA separam
+pedidos sozinhos, e a barra de progresso de cada um enche com o tempo. De vez em quando um
+robô erra e entra em alerta, com a cor vermelha e um sinal de "!" ao lado do nome. O jogador
+controla um supervisor humano: precisa chegar perto do robô em alerta e corrigir o erro antes
+que a barra encha. Se a encomenda errada for enviada, o jogador perde uma vida.
+
+## Uso responsável da IA no jogo
+
+O tema define a regra principal do jogo, e não só o visual:
+
+- Os robôs representam sistemas de IA que fazem quase todo o trabalho sozinhos, mas **erram**.
+- Sem **supervisão humana**, o erro passa despercebido e chega ao cliente (o jogador perde uma vida).
+- O jogador precisa decidir qual robô revisar primeiro, porque não dá para conferir todos ao
+  mesmo tempo. A automação ajuda, mas a revisão por pessoas continua sendo necessária.
+- Quanto mais encomendas são concluídas, mais os robôs erram, e mais atenta precisa ser a supervisão.
+- Na tela final, o jogo mostra quantos erros foram corrigidos, quantos chegaram ao cliente e o
+  percentual de erros que o jogador conseguiu interceptar.
+
+**Como verificar:** deixe o jogador parado e os robôs erram, e em poucos segundos as 3 vidas
+acabam. Supervisionando com atenção, é possível vencer.
+
+## Objetivo do jogador
+
+Concluir 20 encomendas corretas antes de perder as 3 vidas.
+
+## Modos de jogo
+
+- **Modo normal:** concluir 20 encomendas corretas antes de perder as 3 vidas. Tem vitória, derrota
+  e recorde de tempo.
+- **Modo infinito:** sem meta, só para brincar. A partida dura até as 3 vidas acabarem, e os robôs
+  erram cada vez mais (até um teto). Mostra quantas encomendas foram concluídas, mas não tem recorde.
+
+## Regras
+
+- O jogador começa com 3 vidas e 0 encomendas concluídas.
+- Quatro robôs separam encomendas sozinhos; a barra de cada um enche com o tempo, em ritmos diferentes.
+- Os robôs erram de vez em quando e entram em alerta (cor vermelha e sinal "!").
+- Com o supervisor perto de um robô em alerta, a tecla Espaço corrige o erro.
+- Barra cheia com o robô em alerta: a encomenda errada é enviada e o jogador perde 1 vida.
+- Barra cheia sem erro (ou com o erro já corrigido): conta 1 encomenda concluída.
+- A cada 5 encomendas concluídas, o nível sobe e os robôs passam a errar com mais frequência.
+- Modo normal: vitória com 20 encomendas concluídas; derrota com 0 vidas.
+- Modo infinito: não há vitória; a partida termina quando as vidas chegam a 0.
+
+## Indicadores de desempenho
+
+- No topo da tela: encomendas concluídas (de 20, no modo normal), vidas, nível e tempo da partida.
+- Barra de progresso de cada robô e mensagens curtas ("Erro corrigido", "Encomenda errada enviada!").
+- Na tela final: erros corrigidos, erros que chegaram ao cliente, percentual de erros corrigidos
+  e melhor tempo.
+- **Recorde (modo normal):** em caso de vitória, o tempo é comparado com o melhor tempo salvo em
+  `data/recorde.txt`. A tela final avisa quando um novo recorde é batido.
+
+## Controles
+
+- Setas ou W, A, S, D: mover o supervisor
+- Espaço: corrigir o erro do robô em alerta que estiver perto
+- No menu: 1 ou Enter para o modo normal, 2 para o modo infinito
+- Na tela final: Enter para jogar de novo, M para voltar ao menu
+- ESC: sair do jogo
 
 ## Estrutura do projeto
 
 - `main.py`: ponto de entrada da aplicação.
-- `src/`: código-fonte principal do jogo (loop, regras, sprites e dados).
-- `assets/`: imagens, fontes e sons.
-- `data/`: arquivos persistentes (recorde/ranking).
-- `tests/`: testes unitários com `pytest`.
-- `docs/`: documentação do projeto, incluindo proposta inicial.
-
-## Descrição do jogo
-
-Descreva brevemente a ideia principal do jogo.
-
-Exemplo:
-
-> O jogo consiste em controlar um personagem que deve coletar moedas e evitar obstáculos. O jogador ganha pontos ao coletar itens e perde vidas ao colidir com obstáculos. A partida termina quando o tempo acaba ou quando o jogador perde todas as vidas.
-
-## Objetivo do jogador
-
-Explique o que o jogador precisa fazer para vencer ou avançar no jogo.
-
-Exemplo:
-
-> O objetivo é coletar a maior quantidade possível de itens antes que o tempo acabe, evitando colisões com os obstáculos.
-
-## Regras do jogo
-
-Liste as principais regras do jogo.
-
-Exemplo:
-
-- O jogador se movimenta usando as setas do teclado.
-- Cada item coletado aumenta a pontuação.
-- Colidir com um obstáculo reduz a quantidade de vidas.
-- A partida termina quando o jogador perde todas as vidas ou quando o tempo acaba.
-
-## Controles
-
-Informe as teclas ou comandos utilizados no jogo.
-
-Exemplo:
-
-- Seta para cima: mover para cima
-- Seta para baixo: mover para baixo
-- Seta para esquerda: mover para esquerda
-- Seta para direita: mover para direita
-- Espaço: realizar ação
-- ESC: sair do jogo
+- `src/config.py`: configurações centrais (tela, cores, caminhos de arquivos, regras e dificuldade).
+- `src/funcoes.py`: funções de lógica, sem Pygame. Inclui as funções do template
+  (`calcular_pontos`, `tomar_dano`, `jogador_perdeu`, `limitar_valor`) e as regras do jogo.
+- `src/dados.py`: leitura e escrita do recorde em arquivo.
+- `src/sprites.py`: desenho dos elementos na tela (formas simples e texto). Mantém a
+  `pegar_sprite` do template, que não foi necessária neste jogo.
+- `src/jogo.py`: loop principal, leitura do teclado e telas do jogo.
+- `data/recorde.txt`: melhor tempo de vitória, em segundos (arquivo vazio = sem recorde).
+- `assets/`: pasta do template (o jogo não usa imagens, fontes nem sons externos).
+- `tests/test_logica.py` e `tests/test_dados.py`: testes automatizados.
+- `docs/proposta.MD`: proposta do jogo e registro das etapas.
 
 ## Como executar o projeto
 
-### 1. Clonar o repositório
-
-```bash
+```
 git clone LINK_DO_REPOSITORIO
 cd NOME_DA_PASTA
 pip install -r requirements.txt
 python main.py
 ```
 
+Requer Python 3 e Pygame 2 (instalado pelo `requirements.txt`).
+
 ## Como executar os testes
 
-```bash
+```
 python -m pytest
 ```
 
-## Checklist mínimo para entrega
+Os testes cobrem as funções do template, a barra de progresso, os erros dos robôs, a correção,
+o movimento, a vitória e a derrota, a dificuldade por nível, o modo infinito, as estatísticas de
+erros, a quebra de linhas dos textos e a leitura e escrita do recorde (inclusive arquivo
+inexistente, vazio e inválido).
 
-- Preencher este README com nome final, descrição real, regras e controles do jogo.
-- Atualizar `docs/proposta.MD` com a proposta do grupo.
-- Garantir que o jogo executa com `python main.py`.
-- Garantir que os testes passam com `pytest`.
+## Conceitos da disciplina utilizados
 
-## Observações para os alunos
+| Conceito | Onde aparece |
+|---|---|
+| Variáveis, entrada e saída | teclado (entrada), tela do Pygame e arquivo de recorde (saída) |
+| Condicionais | `atualizar_robo`, `verificar_fim`, `eh_novo_recorde`, `tratar_eventos` |
+| Laços | loop principal em `executar`; `for` sobre os robôs em `atualizar_jogo` |
+| Listas | lista de robôs; listas de textos do menu |
+| Dicionários | robô, estado da partida, supervisor e fontes |
+| Tuplas | cores, centros e distâncias |
+| Funções e modularização | `config`, `funcoes`, `dados`, `sprites` e `jogo`, cada um com uma responsabilidade |
+| Arquivos | `recorde.txt`, em `dados.py` |
+| Documentação | docstrings em todas as funções do jogo |
+| Testes | `tests/` |
 
-- Mantenham o código organizado em módulos pequenos e com responsabilidade clara.
-- Comentem partes importantes da lógica, principalmente regras do jogo.
-- Registrem decisões técnicas no README do grupo ao longo do desenvolvimento.
+## Decisões técnicas
+
+- A lógica do jogo (`funcoes.py`) fica separada do desenho (`sprites.py`) e do loop (`jogo.py`).
+  A lógica não usa o Pygame, o que permite testá-la sem abrir janela.
+- O tempo de cada robô é independente: cada um tem a sua velocidade e a sua barra.
+- O sorteio do erro é passado como parâmetro para `atualizar_robo`, o que permite testar essa
+  regra com valores controlados.
+- O movimento usa o tempo entre quadros (`dt`), então a velocidade não depende do computador.
+- Um robô só pode errar nos primeiros 85% da barra, para o jogador ter tempo de reagir.
+- A chance de erro tem um teto, para o modo infinito não ficar impossível de uma hora para outra.
+- A dificuldade foi ajustada com simulações de partidas, para o jogo ser desafiador, mas possível.
+- O recorde é o melhor tempo de vitória, guardado em segundos inteiros. Menor é melhor.
+- Os caminhos dos arquivos partem da pasta do projeto, e o jogo continua funcionando se não
+  conseguir gravar o recorde.
+
+## Estado do projeto
+
+- [x] Jogo completo: menu, partida, vitória e derrota, reinício
+- [x] Erros mais frequentes a cada 5 encomendas
+- [x] Melhor tempo salvo em arquivo
+- [x] Indicadores de desempenho e estatísticas de erros na tela final
+- [x] Testes das funções de lógica e do arquivo de recorde
+- [x] Modo infinito (só para brincar)
+- [ ] Possíveis melhorias: sons, animações e robôs de tipos diferentes
+
+## Recursos externos e ferramentas de apoio
+
+- Base do projeto: template da disciplina, `ICEI-PUC-Minas-PPL-CDIA/IntroAlgs_pygame_template` (GitHub).
+- Biblioteca: [Pygame](https://www.pygame.org/).
+- Imagens, sons e fontes: nenhum recurso externo. O visual usa formas simples e a fonte padrão
+  que acompanha o Pygame.
+- Ferramenta de IA generativa (Claude, da Anthropic): usada como apoio na escrita do código,
+  dos testes e da documentação deste projeto.

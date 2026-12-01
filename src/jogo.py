@@ -1,143 +1,115 @@
+"""Loop principal do jogo De Olho nos Robôs."""
+
 import pygame
 
-from src.config import (
-    LARGURA_TELA,
-    ALTURA_TELA,
-    FPS,
-    TITULO_JOGO,
-    CINZA,
-    CAMINHO_RECORDE,
-    CAMINHO_SPRITES,
-)
-
-from src.funcoes import (
-    calcular_pontos,
-    jogador_perdeu,
-    limitar_valor,
-    verificar_colisao,
-    tomar_dano,
-)
-from src.sprites import pegar_sprite
-from src.dados import (
-    salvar_recorde,
-    carregar_recorde,
-)
+from src import config, dados, funcoes, sprites
 
 
-def executar_jogo():
-    """Executa o loop principal do jogo e controla estado, colisões e pontuação."""
+def ler_direcao(teclas):
+    """Lê as teclas de movimento e retorna (dx, dy), cada um valendo -1, 0 ou 1."""
+    dx = 0
+    dy = 0
+    if teclas[pygame.K_LEFT] or teclas[pygame.K_a]:
+        dx -= 1
+    if teclas[pygame.K_RIGHT] or teclas[pygame.K_d]:
+        dx += 1
+    if teclas[pygame.K_UP] or teclas[pygame.K_w]:
+        dy -= 1
+    if teclas[pygame.K_DOWN] or teclas[pygame.K_s]:
+        dy += 1
+    return dx, dy
+
+
+def criar_nova_partida(modo):
+    """Cria uma partida nova no modo escolhido e carrega o recorde salvo em arquivo."""
+    estado, robos, supervisor = funcoes.criar_partida(modo)
+    estado["recorde"] = dados.carregar_recorde(config.CAMINHO_RECORDE)
+    return estado, robos, supervisor
+
+
+def finalizar_partida(estado):
+    """Chamada uma vez, quando a partida acaba: salva o recorde se for o caso."""
+    if not estado["venceu"]:
+        return
+    tempo = int(estado["tempo"])
+    try:
+        estado["novo_recorde"] = dados.atualizar_recorde(config.CAMINHO_RECORDE, tempo)
+    except OSError:
+        estado["novo_recorde"] = False  # não foi possível gravar o arquivo
+    if estado["novo_recorde"]:
+        estado["recorde"] = tempo
+
+
+def tratar_eventos(estado, robos, supervisor, em_menu):
+    """Processa os eventos do Pygame.
+
+    Retorna uma destas ações:
+    - "sair", "repetir" (mesmo modo de novo), "menu" ou "continuar";
+    - o nome de um modo (config.MODO_NORMAL ou config.MODO_INFINITO), quando
+      o jogador escolhe o modo no menu.
+    """
+    acao = "continuar"
+    for evento in pygame.event.get():
+        if evento.type == pygame.QUIT:
+            acao = "sair"
+        elif evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_ESCAPE:
+                acao = "sair"
+            elif em_menu:
+                if evento.key in (pygame.K_1, pygame.K_RETURN):
+                    acao = config.MODO_NORMAL
+                elif evento.key == pygame.K_2:
+                    acao = config.MODO_INFINITO
+            elif estado["terminou"]:
+                if evento.key == pygame.K_RETURN:
+                    acao = "repetir"
+                elif evento.key == pygame.K_m:
+                    acao = "menu"
+            elif evento.key == pygame.K_SPACE:
+                funcoes.corrigir_erro(estado, robos, supervisor)
+    return acao
+
+
+def executar():
+    """Inicia o Pygame e roda o loop principal até o jogador sair."""
     pygame.init()
-    
-
-    tela = pygame.display.set_mode((LARGURA_TELA, ALTURA_TELA))
-    pygame.display.set_caption(TITULO_JOGO)
-
+    tela = pygame.display.set_mode((config.LARGURA_TELA, config.ALTURA_TELA))
+    pygame.display.set_caption(config.TITULO_JOGO)
     relogio = pygame.time.Clock()
+    fontes = sprites.criar_fontes()
+
+    modo = config.MODO_NORMAL
+    estado, robos, supervisor = criar_nova_partida(modo)
+    em_menu = True
     rodando = True
 
-    # 1. Carregando as imagens recortadas do Spritesheet
-
-
-    # Jogador: usando tamanho 110x110 para capturar o quadrado perfeitamente
-    player_image = pegar_sprite(CAMINHO_SPRITES, x=110, y=120, width=190, height=190, scale=0.5)
-
-    # Gema pequena: usando tamanho 64x64
-    gem_image    = pegar_sprite(CAMINHO_SPRITES, x=900, y=690, width=200, height=200, scale=0.5)
-
-    # Morcego: usando tamanho 180x120 por causa das asas abertas
-    bat_image    = pegar_sprite(CAMINHO_SPRITES, x=905, y=1060, width=200, height=130, scale=0.5)
-    
-    # 2. Criando a estrutura de Sprites usando Dicionários
-    jogador = {
-        "imagem": player_image,
-        "rect": player_image.get_rect(topleft=(100, 100))
-    }
-
-    gema = {
-        "imagem": gem_image,
-        "rect": gem_image.get_rect(topleft=(500, 300))
-    }
-    
-    inimigo = {
-        "imagem": bat_image,
-        "rect": bat_image.get_rect(topleft=(200, 500))
-    }
-
-    velocidade = 5
-    pontos = 0
-    vidas = 3
-    recorde = carregar_recorde(CAMINHO_RECORDE)
-
-    # Loop principal: processa entrada, atualiza estado e renderiza a cena.
     while rodando:
-        relogio.tick(FPS)
+        dt = min(relogio.tick(config.FPS) / 1000, config.DT_MAXIMO)
 
-        for evento in pygame.event.get():
-            if evento.type == pygame.QUIT:
-                rodando = False
-
-        teclas = pygame.key.get_pressed()
-
-        # Movimentação alterando direto os eixos X e Y do retângulo do jogador
-        if teclas[pygame.K_LEFT]:
-            jogador["rect"].x -= velocidade
-        if teclas[pygame.K_RIGHT]:
-            jogador["rect"].x += velocidade
-        if teclas[pygame.K_UP]:
-            jogador["rect"].y -= velocidade
-        if teclas[pygame.K_DOWN]:
-            jogador["rect"].y += velocidade
-
-        # Limitando o jogador dentro das bordas da tela usando as propriedades do Rect
-        jogador["rect"].x = limitar_valor(jogador["rect"].x, 0, LARGURA_TELA - jogador["rect"].width)
-        jogador["rect"].y = limitar_valor(jogador["rect"].y, 0, ALTURA_TELA - jogador["rect"].height)
-
-        # Verificação de colisão com a Gema (antigo 'item')
-        if verificar_colisao(jogador["rect"], gema["rect"]):
-            pontos = calcular_pontos(pontos, 10)
-
-            # Move a gema de lugar ao coletar
-            gema["rect"].x += 80
-            gema["rect"].y += 50
-
-            # Se a gema sair da tela, volta para uma posição segura
-            if gema["rect"].x > LARGURA_TELA - gema["rect"].width:
-                gema["rect"].x = 50
-            if gema["rect"].y > ALTURA_TELA - gema["rect"].height:
-                gema["rect"].y = 50
-
-        # Verificação de colisão com o Inimigo
-        if verificar_colisao(jogador["rect"], inimigo["rect"]):
-            vidas = tomar_dano(vidas, 1)
-
-            # Afasta o inimigo ao colidir
-            inimigo["rect"].x += 80
-            inimigo["rect"].y += 50
-
-            if inimigo["rect"].x > LARGURA_TELA - inimigo["rect"].width:
-                inimigo["rect"].x = 50
-            if inimigo["rect"].y > ALTURA_TELA - inimigo["rect"].height:
-                inimigo["rect"].y = 50
-
-        # Regras de fim de jogo e recorde
-        if jogador_perdeu(vidas):
+        acao = tratar_eventos(estado, robos, supervisor, em_menu)
+        if acao == "sair":
             rodando = False
+        elif acao in (config.MODO_NORMAL, config.MODO_INFINITO):
+            modo = acao
+            estado, robos, supervisor = criar_nova_partida(modo)
+            em_menu = False
+        elif acao == "repetir":
+            estado, robos, supervisor = criar_nova_partida(modo)
+        elif acao == "menu":
+            estado, robos, supervisor = criar_nova_partida(modo)
+            em_menu = True
 
-        if pontos > recorde:
-            recorde = pontos
-            salvar_recorde(CAMINHO_RECORDE, recorde)
+        if not em_menu and not estado["terminou"]:
+            dx, dy = ler_direcao(pygame.key.get_pressed())
+            funcoes.mover_supervisor(supervisor, dx, dy, dt)
+            funcoes.atualizar_jogo(estado, robos, dt)
+            if estado["terminou"]:
+                finalizar_partida(estado)
 
-        pygame.display.set_caption(
-            f"{TITULO_JOGO} | Pontos: {pontos} | Recorde: {recorde} | Vidas: {vidas}"
-        )
-
-        tela.fill(CINZA)
-
-        # Desenhando os elementos na tela passando a imagem e o rect de cada dicionário
-        tela.blit(gema["imagem"], gema["rect"])
-        tela.blit(inimigo["imagem"], inimigo["rect"])
-        tela.blit(jogador["imagem"], jogador["rect"])
-
+        if em_menu:
+            sprites.desenhar_menu(tela, fontes, estado)
+        else:
+            sprites.desenhar_tela(tela, fontes, estado, robos, supervisor)
         pygame.display.flip()
 
     pygame.quit()

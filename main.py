@@ -1,6 +1,6 @@
-from src.jogo import executar_jogo
+"""Ponto de entrada do jogo De Olho nos Robôs."""
 
+from src.jogo import executar
 
 if __name__ == "__main__":
-    # Ponto de entrada da aplicação.
-    executar_jogo()
+    executar()
