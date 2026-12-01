@@ -7,6 +7,10 @@ Tema: **Inteligência Artificial no Cotidiano: Aplicações e Uso Responsável**
 
 - Yan Nicolas Silva Fraga (trabalho individual)
 
+## Repositório
+
+- GitHub: https://github.com/SoraShy/de-olho-nos-robos
+
 ## Descrição do jogo
 
 O jogo se passa em uma central de encomendas vista de cima. Quatro robôs com IA separam
@@ -84,17 +88,30 @@ Concluir 20 encomendas corretas antes de perder as 3 vidas.
 - `assets/`: pasta do template (o jogo não usa imagens, fontes nem sons externos).
 - `tests/test_logica.py` e `tests/test_dados.py`: testes automatizados.
 - `docs/proposta.MD`: proposta do jogo e registro das etapas.
+- `.gitignore`: arquivos que não devem ir para o repositório (como `__pycache__`).
 
 ## Como executar o projeto
 
 ```
-git clone LINK_DO_REPOSITORIO
-cd NOME_DA_PASTA
+git clone https://github.com/SoraShy/de-olho-nos-robos.git
+cd de-olho-nos-robos
 pip install -r requirements.txt
 python main.py
 ```
 
 Requer Python 3 e Pygame 2 (instalado pelo `requirements.txt`).
+
+No Windows, se o comando `pip` não for reconhecido, use `python -m pip install -r requirements.txt`.
+
+**Se a instalação do `pygame` falhar:** isso pode acontecer em versões muito novas do Python
+(por exemplo, a 3.15), para as quais o `pygame` ainda não tem pacote pronto. Nesse caso, instale
+o `pygame-ce`, uma versão mantida pela comunidade que se usa do mesmo jeito (`import pygame`):
+
+```
+pip install pygame-ce pytest
+```
+
+Não instale o `pygame` e o `pygame-ce` ao mesmo tempo.
 
 ## Como executar os testes
 
@@ -150,7 +167,8 @@ inexistente, vazio e inválido).
 ## Recursos externos e ferramentas de apoio
 
 - Base do projeto: template da disciplina, `ICEI-PUC-Minas-PPL-CDIA/IntroAlgs_pygame_template` (GitHub).
-- Biblioteca: [Pygame](https://www.pygame.org/).
+- Biblioteca: [Pygame](https://www.pygame.org/). Em versões muito novas do Python, pode-se usar o
+  [pygame-ce](https://pyga.me/), versão mantida pela comunidade e compatível.
 - Imagens, sons e fontes: nenhum recurso externo. O visual usa formas simples e a fonte padrão
   que acompanha o Pygame.
 - Ferramenta de IA generativa (Claude, da Anthropic): usada como apoio na escrita do código,
